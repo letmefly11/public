@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Panorama of Information Systems (IS) Research — v1.0 (EN)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background: #0a0e27;
+    color: #e0e6ff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    text-align: center;
+    padding: 40px 20px 10px;
+    background: linear-gradient(180deg, #131840 0%, #0a0e27 100%);
+  }
+  .header h1 {
+    font-size: 2.1rem;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .header p {
+    color: #8b95c9;
+    font-size: 0.92rem;
+    max-width: 820px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .version-badge {
+    display: inline-block;
+    background: rgba(251,191,36,0.18);
+    color: #fbbf24;
+    font-size: 0.7rem;
+    padding: 2px 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+  }
+
+  .filter-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px 20px 6px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: rgba(30,35,70,0.8);
+    border: 1px solid rgba(100,120,200,0.2);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.78rem;
+    color: #8b95c9;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: rgba(79,109,255,0.2);
+    border-color: #4f6dff;
+    color: #a0c4ff;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    color: #8b95c9;
+  }
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .tree-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 10px 20px 20px;
+  }
+
+  .root-node {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .root-label {
+    display: inline-block;
+    background: linear-gradient(135deg, #1e3a5f, #2d1b69);
+    border: 2px solid #4f6dff;
+    border-radius: 16px;
+    padding: 14px 36px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #a0c4ff;
+    box-shadow: 0 0 30px rgba(79,109,255,0.3);
+  }
+  .root-sub {
+    color: #6b7ab3;
+    font-size: 0.75rem;
+    margin-top: 4px;
+  }
+  .root-connector {
+    width: 2px;
+    height: 24px;
+    background: #4f6dff;
+    margin: 0 auto;
+  }
+
+  .branches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .branch-card {
+    background: rgba(20, 25, 60, 0.8);
+    border: 1px solid rgba(100, 120, 200, 0.2);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  .branch-card:hover {
+    border-color: rgba(100, 120, 200, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  .branch-card.new-card {
+    border-color: rgba(251,191,36,0.4);
+    box-shadow: 0 0 12px rgba(251,191,36,0.1);
+  }
+
+  .branch-header {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(100,120,200,0.15);
+  }
+  .branch-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .branch-title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .branch-subtitle {
+    font-size: 0.72rem;
+    color: #7b85b3;
+    margin-top: 1px;
+  }
+  .expand-icon {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: #5a6499;
+    transition: transform 0.3s;
+  }
+  .branch-card.expanded .expand-icon {
+    transform: rotate(180deg);
+  }
+  .new-tag {
+    font-size: 0.6rem;
+    background: rgba(251,191,36,0.2);
+    color: #fbbf24;
+    padding: 1px 6px;
+    border-radius: 6px;
+    margin-left: 6px;
+  }
+
+  .branch-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .branch-card.expanded .branch-body {
+    max-height: 2200px;
+  }
+
+  .sub-list {
+    padding: 10px 18px 14px;
+  }
+  .sub-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(100,120,200,0.06);
+  }
+  .sub-item:last-child { border-bottom: none; }
+  .sub-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .sub-text {
+    font-size: 0.84rem;
+    color: #b0b8da;
+    line-height: 1.5;
+  }
+  .sub-text strong {
+    color: #d0d8f8;
+    font-weight: 600;
+  }
+
+  .sub-item-wrap {
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(100,120,200,0.06);
+  }
+  .sub-item-wrap:last-child { border-bottom: none; }
+  .sub-item-wrap .sub-item { padding: 0; border: none; }
+  .detail-toggle {
+    display: inline-block;
+    background: rgba(79,109,255,0.12);
+    color: #7ea0ff;
+    font-size: 0.65rem;
+    padding: 1px 7px;
+    border-radius: 6px;
+    margin-left: 6px;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .detail-toggle:hover {
+    background: rgba(79,109,255,0.25);
+    color: #a0c4ff;
+  }
+  .sub-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.25s ease;
+    margin-left: 15px;
+    margin-top: 0;
+    padding-left: 12px;
+    border-left: 2px solid rgba(100,120,200,0.2);
+  }
+  .sub-item-wrap.detail-open .sub-detail {
+    max-height: 700px;
+    margin-top: 8px;
+    padding-top: 6px;
+    padding-bottom: 8px;
+  }
+  .sub-detail p {
+    font-size: 0.78rem;
+    color: #95a0c8;
+    line-height: 1.65;
+    margin-bottom: 4px;
+  }
+  .sub-detail .detail-label {
+    display: inline-block;
+    font-size: 0.68rem;
+    color: #6b7ab3;
+    background: rgba(100,120,200,0.08);
+    padding: 1px 7px;
+    border-radius: 5px;
+    margin-right: 5px;
+  }
+  .expand-all-btn {
+    display: inline-block;
+    background: rgba(251,191,36,0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(251,191,36,0.3);
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-left: 8px;
+    user-select: none;
+  }
+  .expand-all-btn:hover {
+    background: rgba(251,191,36,0.25);
+  }
+
+  .hot-badge {
+    display: inline-block;
+    background: rgba(239,68,68,0.2);
+    color: #f87171;
+    font-size: 0.6rem;
+    padding: 1px 5px;
+    border-radius: 6px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .src-badge {
+    display: inline-block;
+    font-size: 0.58rem;
+    padding: 0px 5px;
+    border-radius: 5px;
+    margin-left: 4px;
+    vertical-align: middle;
+    opacity: 0.85;
+  }
+  .src-isr { background: rgba(96,165,250,0.15); color: #60a5fa; }
+  .src-ms { background: rgba(244,114,182,0.15); color: #f472b6; }
+  .src-misq { background: rgba(167,139,250,0.15); color: #a78bfa; }
+  .src-icis { background: rgba(52,211,153,0.15); color: #34d399; }
+  .src-jmis { background: rgba(56,189,248,0.15); color: #38bdf8; }
+  .src-ejis { background: rgba(251,113,133,0.15); color: #fb7185; }
+  .src-isj { background: rgba(232,121,249,0.15); color: #e879f9; }
+  .src-jsis { background: rgba(34,211,238,0.15); color: #22d3ee; }
+  .src-jit { background: rgba(163,230,53,0.15); color: #a3e635; }
+  .src-jais { background: rgba(250,204,21,0.15); color: #facc15; }
+  .src-dss { background: rgba(249,115,22,0.15); color: #f97316; }
+  .src-im { background: rgba(14,165,233,0.15); color: #0ea5e9; }
+  .src-io { background: rgba(217,70,239,0.15); color: #d946ef; }
+  .src-new { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+  .team-section {
+    max-width: 1400px;
+    margin: 30px auto;
+    padding: 0 20px 40px;
+  }
+  .team-section h2 {
+    text-align: center;
+    font-size: 1.4rem;
+    color: #a0c4ff;
+    margin-bottom: 6px;
+  }
+  .team-section > p {
+    text-align: center;
+    color: #7b85b3;
+    font-size: 0.82rem;
+    margin-bottom: 20px;
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .team-card {
+    background: rgba(20,25,60,0.7);
+    border: 1px solid rgba(100,120,200,0.15);
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .team-card:hover {
+    border-color: rgba(100,120,200,0.4);
+    transform: translateY(-2px);
+  }
+  .team-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin: 0 auto 10px;
+  }
+  .team-name { font-size: 0.9rem; font-weight: 600; color: #c8d0f0; }
+  .team-role { font-size: 0.73rem; color: #7b85b3; margin-top: 3px; }
+  .team-focus { font-size: 0.72rem; color: #9ba3c7; margin-top: 6px; line-height: 1.4; }
+
+  .source-note {
+    text-align: center;
+    padding: 16px 20px 30px;
+    color: #5a6499;
+    font-size: 0.72rem;
+    line-height: 1.8;
+  }
+
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    padding: 10px 20px 16px;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    color: #6b7ab3;
+    margin-top: 2px;
+  }
+
+  @media (max-width: 768px) {
+    .header h1 { font-size: 1.4rem; }
+    .branches { grid-template-columns: 1fr; }
+    .team-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-bar { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Global Panorama of Information Systems (IS) Research</h1>
+  <p>Covering the AIS Senior Scholars' Basket of 11 + Management Science (IS track) + ICIS / ECIS / AMCIS 2026 research tracks</p>
+  <div class="version-badge">v1.0 EN — All 15 categories and 114 sub-streams expanded in depth</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">15</div><div class="stat-label">Top Categories</div></div>
+  <div class="stat-item"><div class="stat-num">110+</div><div class="stat-label">Sub-Streams</div></div>
+  <div class="stat-item"><div class="stat-num">114</div><div class="stat-label">Fully Expanded</div></div>
+  <div class="stat-item"><div class="stat-num">13</div><div class="stat-label">Top Journals / Conferences</div></div>
+  <div class="stat-item"><div class="stat-num">8</div><div class="stat-label">Advisory Lenses</div></div>
+</div>
+
+<div class="filter-bar">
+  <div class="filter-btn active" onclick="filterAll(this)">All Branches</div>
+  <div class="filter-btn" onclick="filterTag(this,'core')">Core Foundations</div>
+  <div class="filter-btn" onclick="filterTag(this,'tech')">Tech-Driven</div>
+  <div class="filter-btn" onclick="filterTag(this,'org')">Social &amp; Organizational</div>
+  <div class="filter-btn" onclick="filterTag(this,'app')">Application Domains</div>
+  <div class="filter-btn" onclick="filterTag(this,'frontier')">Frontier / Emerging</div>
+  <div class="filter-btn" onclick="filterTag(this,'new')">Newly Added</div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>Core Foundations</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Tech-Driven</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f472b6"></div>Social &amp; Organizational</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#34d399"></div>Application Domains</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fbbf24"></div>Frontier / Emerging</div>
+  <div class="legend-item" style="margin-left:12px;border-left:1px solid #3a3f6a;padding-left:12px;flex-wrap:wrap;max-width:780px">
+    <span style="color:#5a6499;margin-right:4px">Basket of 11 +：</span>
+    <span class="src-badge src-misq" style="margin:0 2px">MISQ</span>
+    <span class="src-badge src-isr" style="margin:0 2px">ISR</span>
+    <span class="src-badge src-jmis" style="margin:0 2px">JMIS</span>
+    <span class="src-badge src-jais" style="margin:0 2px">JAIS</span>
+    <span class="src-badge src-ejis" style="margin:0 2px">EJIS</span>
+    <span class="src-badge src-isj" style="margin:0 2px">ISJ</span>
+    <span class="src-badge src-jsis" style="margin:0 2px">JSIS</span>
+    <span class="src-badge src-jit" style="margin:0 2px">JIT</span>
+    <span class="src-badge src-dss" style="margin:0 2px">DSS</span>
+    <span class="src-badge src-im" style="margin:0 2px">I&amp;M</span>
+    <span class="src-badge src-io" style="margin:0 2px">I&amp;O</span>
+    <span class="src-badge src-ms" style="margin:0 2px">MS</span>
+    <span class="src-badge src-icis" style="margin:0 2px">ICIS</span>
+  </div>
+</div>
+
+<div class="tree-container">
+  <div class="root-node">
+    <div class="root-label">Information Systems Research</div>
+    <div class="root-sub">IS in organizations, economies, societies, and technologies</div>
+    <div class="root-connector"></div>
+  </div>
+  <div class="branches" id="branches"></div>
+</div>
+
+<div class="team-section">
+  <h2>Virtual Advisory Board: Global IS Perspectives</h2>
+  <p>Key roles representing different research traditions, methodologies, and regional perspectives in IS</p>
+  <div class="team-grid" id="teamGrid"></div>
+</div>
+
+<div class="source-note">
+  <strong style="color:#8b95c9">AIS Senior Scholars' Basket of 11</strong><br>
+  MIS Quarterly (MISQ) · Information Systems Research (ISR) · Journal of MIS (JMIS) · Journal of the AIS (JAIS) · European Journal of IS (EJIS) · Information Systems Journal (ISJ) · Journal of Strategic IS (JSIS) · Journal of Information Technology (JIT)<br>
+  <span style="color:#fbbf24">Added in 2023:</span> Decision Support Systems (DSS) · Information &amp; Management (I&amp;M) · Information and Organization (I&amp;O)<br><br>
+  <strong style="color:#8b95c9">Interdisciplinary &amp; Conferences</strong><br>
+  Management Science (MS) · ICIS 2026 · ECIS 2026 · AMCIS 2026<br><br>
+  Selected special issues: ISR — Generative AI and New Methods of Inquiry (2026) · MS — Human-Algorithm Connection · AI for Finance &amp; Business Decisions · Digital Finance<br>
+  Compiled: April 2026
+</div>
+
+<script>
+const branches = [
+  {
+    icon: "🧠", color: "#60a5fa", bg: "rgba(96,165,250,0.15)",
+    title: "IS Theory & Research Methods",
+    subtitle: "Theories, Methods & Philosophy",
+    tags: ["core"],
+    items: [
+      { text: "<strong>Design Science Research (DSR)</strong> — the engineering tradition at the heart of IS", hot: false, src: "jais",
+        detail: { q: "How can IT artifacts be built to solve organizational problems while generating transferable design knowledge?", t: "Hevner et al.'s relevance–rigor cycles; March & Smith's construct–model–method–instantiation typology", m: "Design principle extraction, prototype evaluation, case validation, evaluable design propositions", s: "Hevner (Minnesota/USF), Gregor (ANU), Baskerville (GSU)", d: "Cumulative design knowledge, boundary with behavioral research, standardization of evaluation protocols" } },
+      { text: "<strong>Behavioral Science Research</strong> — empirical methods rooted in psychology and sociology", hot: false, src: "misq",
+        detail: { q: "Cognitions, attitudes and behaviors of individuals and teams facing technology, and their antecedents/consequences", t: "TAM, UTAUT family, Theory of Planned Behavior (TPB), Self-Determination Theory (SDT), cognitive load theory", m: "Survey questionnaires, PLS-SEM, lab and field experiments, diary studies", s: "Davis, Venkatesh, Bagozzi, Ajzen", d: "Post-adoption behavior, continuance, engagement, affective computing, measurement of trust in AI; construct proliferation and replicability" } },
+      { text: "<strong>Economics-Based IS Research</strong> — micro-economic analysis of IS value and welfare", hot: false, src: "isr",
+        detail: { q: "How does IT investment affect productivity, market equilibrium, welfare distribution, and industry structure?", t: "Information economics, game theory, contract theory, transaction cost economics", m: "Analytical modeling, econometric identification (IV, DiD, RDD), welfare analysis", s: "Brynjolfsson, Hitt, Bakos, Varian", d: "Modern reinterpretation of the IT productivity paradox, AI's substitution/complementarity with labor, data as a priced factor of production" } },
+      { text: "<strong>Qualitative Research Methods</strong> — case studies, grounded theory, ethnography", hot: false, src: "isj",
+        detail: { q: "How is the meaning, implementation, and social consequence of IT understood in specific contexts?", t: "Interpretivism, constructivism, hermeneutics, symbolic interactionism", m: "Yin's case method, Strauss/Glaser grounded theory, Van Maanen ethnography, Eisenhardt multi-case induction", s: "Walsham, Klein & Myers, Orlikowski", d: "Revival in digital infrastructure and organizing studies; credibility, transferability, integration with computational methods" } },
+      { text: "<strong>Computational Methods & Data Science</strong> — ML, NLP, simulation modeling for IS", hot: true, src: "",
+        detail: { q: "How can large-scale digital trace data and computational methods answer IS theoretical questions?", t: "Computational social science, computational grounded theory, mirrored hypothesis testing", m: "Text mining (LDA, embeddings), graph neural networks, agent-based simulation, causal ML", s: "Lazer, Berente, Rai, Gu", d: "Online reviews, misinformation diffusion, forum sentiment and markets; explainability, causal identification, dialogue with behavioral theory" } },
+      { text: "<strong>Mixed & Multi-Methods Research</strong> — integrating quantitative and qualitative paradigms", hot: false, src: "ejis",
+        detail: { q: "How can multiple methods complementarily address complex, multi-level research questions?", t: "Creswell's convergent / explanatory / exploratory designs, Venkatesh's MMR principles", m: "Sequential explanatory (QUAN→QUAL), exploratory sequential (QUAL→QUAN), parallel triangulation", s: "Venkatesh, Brown, Bala", d: "Reconciling divergent QUAN/QUAL findings, integration with computational methods (LDA + interviews), reporting norms and reproducibility" } },
+      { text: "<strong>GenAI as a Methodological Tool</strong> — AI as research collaborator, instrument, and infrastructure", hot: true, src: "isr", isNew: true,
+        detail: { q: "How can LLMs reshape literature review, coding, interview simulation, hypothesis generation, and writing? How is validity assessed?", t: "AI-augmented social-science methodology, epistemology of synthetic data, redefinition of researcher–AI roles", m: "LLM-assisted theme extraction, synthetic interviews, LLM-as-participant, AI-assisted inter-coder reliability", s: "Editors of the ISR special issue 'Generative AI and New Methods of Inquiry' (2026)", d: "Internal/external validity of AI-generated data, researcher identity and creativity, reproducibility, ethics and AI attribution norms" } },
+      { text: "<strong>Stochastic Modeling & Computation</strong> — using DL/AI tools for management science problems", hot: false, src: "ms",
+        detail: { q: "How can deep and reinforcement learning tackle high-dimensional sequential decisions (inventory, pricing, queuing, scheduling)?", t: "Stochastic dynamic programming, Markov decision processes, approximate dynamic programming, online learning", m: "Deep reinforcement learning, neural approximation, off-policy evaluation, adversarially robust optimization", s: "Bertsimas, Powell, Van Roy, Besbes", d: "Interpretable RL, fairness-constrained optimization, model uncertainty and robustness, reward hacking" } },
+      { text: "<strong>Sociomateriality</strong> — the mutual constitution of technology and organization", hot: false, src: "io", isNew: true,
+        detail: { q: "Can technology and organization be separated? How do the material and the social entangle to form practice?", t: "Orlikowski's entanglement, Suchman's human-machine reconfigurations, Barad's agential realism", m: "Ethnography, material semiotics, practice tracing, apparatus analysis", s: "Orlikowski, Leonardi, Scott, Faulkner", d: "Remote work, algorithmic management, platform labor; intersections with critical IS and feminist technology studies" } },
+      { text: "<strong>Critical IS Research</strong> — power, ideology and emancipation in IS analysis", hot: false, src: "io", isNew: true,
+        detail: { q: "How does IT reinforce or challenge power structures, ideologies and inequality? How do we move toward emancipatory IS research?", t: "Frankfurt School, Foucault's discourse/power, Habermas's communicative action, postcolonial theory", m: "Ideology critique, discourse analysis, participatory action research, historical-materialist analysis", s: "Mumford, Klein & Myers, Cecez-Kecmanovic, Silva", d: "Platform capitalism, digital surveillance, algorithmic oppression, AI epistemic power, technology colonialism from Southern perspectives" } }
+    ]
+  },
+  {
+    icon: "🤖", color: "#fbbf24", bg: "rgba(251,191,36,0.15)",
+    title: "Artificial Intelligence & IS",
+    subtitle: "AI, Algorithms & Intelligent Systems",
+    tags: ["frontier"],
+    items: [
+      { text: "<strong>Generative AI & Large Language Models</strong> — LLM impacts on organizations and individuals", hot: true, src: "isr",
+        detail: { q: "How do LLMs (ChatGPT, Claude, Gemini) reshape knowledge work, software development, customer service, and creative industries?", t: "Tool mediation theory, task-technology fit, complementarity theory, Brynjolfsson's complementary assets", m: "Field experiments (A/B rollouts), diary studies, task decomposition, wage–productivity difference-in-differences", s: "Brynjolfsson, Dell'Acqua, Mollick, Raj Choudhury", d: "Productivity lift from GPT-based customer service, code efficiency from GitHub Copilot, LLM effects on workplace inequality, hallucination and trust" } },
+      { text: "<strong>Agentic AI</strong> — enterprise-grade multi-agent systems", hot: true, src: "",
+        detail: { q: "How are AI agents that can autonomously plan, call tools, and reason in multi-turn loops deployed in the enterprise? What are the boundaries and risks?", t: "Multi-agent systems (MAS), task delegation theory, responsibility attribution, observability theory", m: "Agent architecture design, end-to-end task evaluation, human-oversight layer design, failure-mode analysis", s: "OpenAI, DeepMind, MSRA enterprise agent research groups", d: "Agent boundaries, inter-agent collaboration protocols, human oversight layers, agent registration and certification, trust in an agent economy" } },
+      { text: "<strong>Human-AI Collaboration</strong> — co-creating decisions with AI", hot: true, src: "isr",
+        detail: { q: "Shifting from 「AI as tool」 to 「AI as teammate」: who leads which tasks, and how do shared mental models form?", t: "Team mental models, task-technology fit, Wegner's transactive memory, augmented intelligence", m: "Human–AI team vs. solo-human paired experiments, eye-tracking, feedback-loop modeling", s: "Dell'Acqua, Bigham, Horvitz, Kamar", d: "Hybrid performance in radiology, legal due diligence, hiring; over-reliance and AI-induced deskilling" } },
+      { text: "<strong>Algorithmic Decision-Making & Fairness</strong> — algorithmic bias, transparency, and explainability", hot: true, src: "ms",
+        detail: { q: "How do algorithms in hiring, lending, criminal justice, and healthcare produce disparate treatment? How do we detect and mitigate it?", t: "Fairness definitions (demographic parity, equalized odds, calibration), counterfactual fairness", m: "Audit studies, disparate impact analysis, causal identification, post-processing and adversarial debiasing", s: "Barocas, Selbst, Kleinberg, Mullainathan", d: "Fairness-accuracy trade-offs, out-of-group fairness, explanation trust, limits of LIME/SHAP, EU AI Act compliance" } },
+      { text: "<strong>AI Governance & Risk Management</strong> — enterprise AI ethics principles and compliance frameworks", hot: true, src: "misq",
+        detail: { q: "How do organizations craft AI usage policies, set up review bodies, and manage model risk?", t: "IT governance, risk management (COSO ERM), institutional theory, compliance-innovation tensions", m: "Governance framework analysis, case studies, organization-design simulation", s: "Mikalef, Berente, van den Broek", d: "NIST AI RMF, ISO 42001, AI red-teaming, post-hoc audit and accountability, cross-border AI data flows" } },
+      { text: "<strong>AI-Driven Knowledge Management</strong> — intelligent knowledge discovery and organizational learning", hot: false, src: "jmis",
+        detail: { q: "How do RAG, vector databases, and LLMs reshape organizational knowledge storage, retrieval, distribution, and creation?", t: "Nonaka's SECI model, organizational learning, distributed cognition, external memory", m: "Knowledge-flow tracing, learning-curve analysis, usage-log analysis, case studies", s: "Alavi, Leidner, Majchrzak", d: "New forms of tacit–explicit conversion, can AI capture tacit knowledge, personalized learning, evolving knowledge-worker skills" } },
+      { text: "<strong>Human-Algorithm Connection</strong> — how humans and algorithms coexist, complement, and augment each other", hot: true, src: "ms",
+        detail: { q: "How do we design human–algorithm complementarity along the decision chain? Core construct of the MS 2026 special issue", t: "Augmented intelligence, dual-process theory, cognitive division of labor, uncertainty communication", m: "Paired lab–field experiments, heterogeneous treatment effects, counterfactual comparison", s: "Kleinberg, Mullainathan, Raghu, Horton", d: "Augmented, divided, and supervised decision paradigms; heterogeneous acceptance of AI advice; uncertainty visualization" } },
+      { text: "<strong>Algorithm Aversion & Algorithm Appreciation</strong> — when users trust or reject algorithmic recommendations", hot: true, src: "misq",
+        detail: { q: "Dietvorst shows trust collapses once an algorithm errs; Logg shows people trust algorithms more on objective tasks", t: "Algorithm aversion, algorithm appreciation, trust calibration", m: "Experiments, vignette studies, trust-repair interventions, cross-context meta-analyses", s: "Dietvorst, Logg, Burton, Castelo", d: "Explainability, personalization room, expertise, task subjectivity as moderators; applications in recommender systems and intelligent service" } },
+      { text: "<strong>Intelligent Decision Support Systems (IDSS)</strong> — expert systems, recommenders, real-time decision aids", hot: true, src: "dss", isNew: true,
+        detail: { q: "From rule-based expert systems to deep-learning-driven intelligent decision-making: architecture, deployment, and outcomes", t: "Three-layer DSS structure (data-model-dialog), knowledge-graph + LLM hybrid inference, online learning", m: "Prototype + evaluation, user studies, pre/post deployment comparison, A/B testing", s: "Shim, Arnott, Pearson, Lu", d: "Supply-chain dynamic scheduling, medical diagnosis support, financial risk control, smart transportation; model drift monitoring, edge deployment, real-time constraints" } },
+      { text: "<strong>Predictive & Prescriptive Analytics</strong> — full decision-support chain from description to prescription", hot: false, src: "dss", isNew: true,
+        detail: { q: "How do the four levels of analytics maturity (descriptive-diagnostic-predictive-prescriptive) translate into business value?", t: "Operations research modeling, causal forecasting, counterfactual inference, reinforcement-learning-based prescription", m: "Time-series, classification, optimization, simulation, causal RL", s: "Bertsimas, Delen, Sharda", d: "Uber surge pricing, Amazon personalized inventory, hospital bed allocation; interpretability and MLOps for prescriptive models" } }
+    ]
+  },
+  {
+    icon: "🏢", color: "#f472b6", bg: "rgba(244,114,182,0.15)",
+    title: "Organizational Strategy & Digital Transformation",
+    subtitle: "Strategy, Governance & Transformation",
+    tags: ["org"],
+    items: [
+      { text: "<strong>Digital Transformation Strategy</strong> — enterprise digitization paths and value realization", hot: true, src: "jsis",
+        detail: { q: "How do organizations move from traditional to digital operations? Paths, mechanisms, and performance measurement", t: "Dynamic capabilities, resource-based view, ambidexterity, strategic change theory", m: "Transformation maturity models, case studies, longitudinal panel data, survival analysis", s: "Vial (review), Wessel, Hess, Westerman, Bharadwaj", d: "Transformation fatigue, bimodal IT, legacy system debt, failure rates, transformation leadership" } },
+      { text: "<strong>IT Governance & Business-IT Alignment</strong> — IT investment decisions and organizational coordination", hot: false, src: "jsis",
+        detail: { q: "How are IT decision rights allocated? How to measure and improve alignment between IT and business strategy, structure, and processes", t: "Weill & Ross governance matrix, Henderson & Venkatraman Strategic Alignment Model (SAM)", m: "Governance typology, alignment measurement scales, cross-case comparison, CIO interviews", s: "Weill, Ross, Luftman, De Haes, Van Grembergen", d: "Governance reconfiguration under cloud, cross-organizational digital ecosystem governance, IT responsibility under ESG, COBIT/ITIL compatibility with agile" } },
+      { text: "<strong>Digital Innovation & Entrepreneurship</strong> — business-model innovation driven by digital tech", hot: true, src: "icis",
+        detail: { q: "How do digital technologies (cloud, AI, blockchain) spawn new business models, entrepreneurial forms, and ecosystems?", t: "Generativity, digital materiality, entrepreneurial opportunity theory, BMI framework", m: "Grounded case studies, MVP iteration, ecosystem mapping, entrepreneurial panel data", s: "Nambisan, Yoo, Lyytinen, Henfridsson", d: "How digital entrepreneurship differs from traditional, AI-native ventures, embedded finance, platform + vertical SaaS, ecosystem orchestration" } },
+      { text: "<strong>IT Outsourcing & Cloud Strategy</strong> — cloud adoption, SaaS, hybrid deployment", hot: false, src: "jit",
+        detail: { q: "Why do organizations outsource? How are outsourcing relationships governed? What new issues arise with cloud and hybrid deployment?", t: "Transaction cost economics, resource-based view, agency theory, service-dominant logic", m: "Contract analysis, outsourcing performance panels, case studies, event studies", s: "Lacity, Willcocks, Dibbern, Aubert", d: "Multi-cloud strategy, cloud sovereignty, vendor lock-in, FinOps, cloud security compliance, cloud repatriation" } },
+      { text: "<strong>IS Project Management</strong> — agile, DevOps, and IT delivery", hot: false, src: "isr",
+        detail: { q: "What makes IS projects succeed? How do agile, DevOps, and AI coding assistants change delivery?", t: "Project governance theory, Agile Manifesto, continuous delivery, sociotechnical systems", m: "Project success measurement (DeLone & McLean), team studies, process mining", s: "Sutherland, Humble, Nerur, Conboy", d: "Scaled agile (SAFe), distributed/remote agile, technical debt, AI agents on teams, Copilot's effect on code quality" } },
+      { text: "<strong>Organizational Change in the AI Era</strong> — hybrid human-AI teams and process redesign", hot: true, src: "io",
+        detail: { q: "After AI is embedded, how are roles, processes, cultures, and identities reshaped?", t: "Institutional theory, practice theory, organizational learning, sociomateriality", m: "Ethnography, process tracing, longitudinal case studies, organizational chart analysis", s: "Orlikowski, Barrett, Faraj, Leonardi", d: "Task redesign, AI shadow work, authority relations between AI and humans, identity rebuilding, cases in customer service and radiology" } },
+      { text: "<strong>AI-Era Workforce Skill Reshaping</strong> — complementarity of domain expertise and algorithmic literacy", hot: true, src: "ms",
+        detail: { q: "How will workforce skill structures evolve in the AI era? How do expertise and algorithmic literacy complement?", t: "Task-based employment model (Acemoglu-Autor), human capital theory, complementarity theory", m: "Task-level impact assessment, occupation-code re-coding, field experiments, natural experiments", s: "Acemoglu, Autor, Brynjolfsson, Choudhury, Agrawal", d: "Narrowing effect (lower-skill workers benefit more), reskilling, curriculum design, AI's compression effect on occupational hierarchy" } },
+      { text: "<strong>Algorithmic Management</strong> — the role of algorithms in workforce scheduling and performance monitoring", hot: true, src: "ms",
+        detail: { q: "How do Uber, Amazon and others use algorithms to assign, rate, and discipline workers? What are the effects on workers?", t: "New forms of scientific management, surveillance capitalism, labor-process theory", m: "Field experiments, ethnography, algorithm audits, worker surveys", s: "Lee, Kellogg, Rosenblat, Newlands", d: "Algorithmic transparency and appeal rights, impact on worker agency, algoactivism, EU Platform Workers Directive" } },
+      { text: "<strong>IT Use & Organizational Impact</strong> — empirical studies of IT system deployment on performance and behavior", hot: false, src: "im", isNew: true,
+        detail: { q: "How do IT investments and ERP/CRM deployments affect financial performance, operational efficiency, and employee behavior?", t: "IT productivity paradox, complementary assets, IT absorptive capacity", m: "Secondary data + panel analysis, DiD, matching methods, event studies", s: "Devaraj, Kohli, Aral, Hitt", d: "From 「Does IT matter?」 to 「Under what conditions does IT matter?」; industry, capability, and management practice as moderators" } },
+      { text: "<strong>Organizing and Digital Technology Co-Construction</strong> — how technology embeds into everyday work practice", hot: false, src: "io", isNew: true,
+        detail: { q: "How are digital technologies used, modified, and rendered meaningful in daily practice? How do technology and organization co-evolve?", t: "Structuration theory, Barley's practical structures, materiality perspective, occasions for structuring", m: "Ethnography, deep case studies, practice tracing, meeting and workflow video analysis", s: "Barley, Orlikowski, Leonardi, Yates", d: "Remote-collaboration tools reshape team routines, AI tools alter professional judgment, scaling digital infrastructure, meaning negotiation" } }
+    ]
+  },
+  {
+    icon: "👤", color: "#60a5fa", bg: "rgba(96,165,250,0.15)",
+    title: "User Behavior & Human-Computer Interaction",
+    subtitle: "User Behavior, HCI & Engagement",
+    tags: ["core"],
+    items: [
+      { text: "<strong>Technology Adoption & Use</strong> — continued evolution of TAM/UTAUT models", hot: false, src: "misq",
+        detail: { q: "Why/how do individuals adopt new technology? Behavioral regularities and boundary conditions in post-adoption stages", t: "TAM (Davis), TAM2/3, UTAUT/UTAUT2 (Venkatesh), TPB, diffusion of innovation (Rogers)", m: "SEM (PLS/CB-SEM), multi-wave longitudinal surveys, meta-analysis", s: "Davis, Venkatesh, Bagozzi, Bhattacherjee", d: "AI adoption model (AIDUA), LLM-adoption mechanisms, continuance, habit formation, construct-proliferation critique" } },
+      { text: "<strong>User Experience & Interface Design</strong> — usability and emotional design", hot: false, src: "",
+        detail: { q: "How does interface design shape task completion, affective response, satisfaction and loyalty?", t: "HCI foundations, Gestalt principles, Norman's interaction model, emotional design, nudge theory", m: "Usability testing, eye-tracking, A/B tests, experience sampling, physiological measures (EEG, GSR)", s: "Norman, Nielsen, Hassenzahl, Tractinsky", d: "Multimodal interaction, LLM conversational UI, accessibility design, affective AI, generative UI that synthesizes interfaces" } },
+      { text: "<strong>Digital Literacy & Skill Gaps</strong> — digital inclusion and accessible design", hot: false, src: "",
+        detail: { q: "How is digital literacy distributed? How do we close the access–use–outcome three-level divide?", t: "Three-level digital divide (access-use-outcome), digital capital, self-efficacy theory", m: "Demographic surveys, field interventions, longitudinal tracking, natural experiments, accessibility audits", s: "Van Dijk, Hargittai, DiMaggio, Zillien", d: "AI literacy and LLM divide, elderly digital inclusion, rural digital access, AI augmentation for the visually impaired" } },
+      { text: "<strong>Gamification & Engagement Mechanisms</strong> — behavioral nudges and incentive systems", hot: false, src: "jmis",
+        detail: { q: "How do points, badges, and leaderboards drive sustained behavior change?", t: "Self-determination theory, Csikszentmihalyi's flow, behavioral nudges, operant conditioning", m: "Field experiments, diary studies, platform logs, intrinsic-extrinsic motivation scales", s: "Deterding, Hamari, Koivisto, Werbach", d: "Health gamification, learning gamification, ethics of over-gamification (manipulation, addiction), AI personalized gamification" } },
+      { text: "<strong>Dark Patterns & Manipulative Design</strong> — deceptive UI/UX research", hot: true, src: "icis",
+        detail: { q: "How do deceptive UI/UX patterns mislead users? Impact on consumer welfare and autonomy", t: "Choice architecture, behavioral economics, persuasive design, dark-pattern taxonomies", m: "Web crawling audits, lab experiments, consumer surveys, cross-platform comparison", s: "Gray, Mathur, Brignull, Chromik", d: "EU DSA ban on dark patterns, AI-generated dark patterns, subscription traps, consent fatigue, social-ad conversion" } },
+      { text: "<strong>Metaverse & Immersive Interaction</strong> — user behavior in VR/AR/XR", hot: false, src: "",
+        detail: { q: "User behavior, social dynamics, identity construction, and ethical risks in VR/AR/XR", t: "Presence theory, avatar theory, immersion theory, social presence theory (SPT)", m: "VR experiments, physiological measures, eye-tracking, longitudinal experience research", s: "Lanier, Slater, Bailenson, Yee", d: "Metaverse workplace, immersive education, VR therapy, avatar harassment, Apple Vision Pro ecosystem" } },
+      { text: "<strong>Emotion-Driven Information Diffusion</strong> — how discrete emotions shape content-spread paths", hot: true, src: "isr",
+        detail: { q: "How do discrete emotions (anger, fear, surprise) affect content diffusion speed, reach, and paths?", t: "Emotional contagion, arousal theory, dual-process emotional theory, social amplification (MAIN model)", m: "Computational sentiment analysis, social-network diffusion modeling, natural experiments, longitudinal tracking", s: "Berger, Milkman, Brady, Stieglitz", d: "Outrage economy, deepfake emotional manipulation, AI-generated emotive content, platform emotion surveillance, aesthetic manipulation" } },
+      { text: "<strong>User Satisfaction & IT Use Behavior</strong> — antecedents of continuance intention and satisfaction", hot: false, src: "im", isNew: true,
+        detail: { q: "Antecedents, mechanisms, consequences, and measurement of continuance intention and satisfaction", t: "Expectation-confirmation theory (Bhattacherjee ECM), DeLone & McLean success model, IS continuance", m: "Longitudinal surveys, event studies, use-log analysis, PLS-SEM", s: "Bhattacherjee, DeLone, McLean, Limayem", d: "Post-adoption behavior, IT use fatigue, AI fatigue, switching costs and lock-in, boredom with technology" } }
+    ]
+  },
+  {
+    icon: "🌐", color: "#a78bfa", bg: "rgba(167,139,250,0.15)",
+    title: "Platform Economy & Digital Commerce",
+    subtitle: "Platforms, Digital Commerce & Sharing Economy",
+    tags: ["tech"],
+    items: [
+      { text: "<strong>Platform Ecosystems</strong> — two-sided markets, platform governance and competition", hot: true, src: "icis",
+        detail: { q: "How should platforms as multi-sided-market intermediaries be designed, governed, and competed? Openness, complements, antitrust", t: "Two-sided market theory (Rochet-Tirole), network effects, ecosystem strategy, modularity", m: "Game-theoretic modeling, platform panel data, event studies, comparative cases", s: "Parker, Van Alstyne, Cusumano, Gawer, Boudreau", d: "iOS vs. Android openness battles, super apps, AWS cloud marketplace, API policy, antitrust, self-preferencing" } },
+      { text: "<strong>Sharing Economy</strong> — gig economy, platform labor, and worker rights", hot: false, src: "ms",
+        detail: { q: "How do Uber, Airbnb, and Deliveroo match supply-demand and price dynamically? Worker experiences and institutional challenges", t: "Two-sided markets, labor economics, classification theory (employee vs. contractor)", m: "Field experiments, administrative data, Airbnb/Uber partnership data, policy evaluation", s: "Cramer, Krueger, Rosenblat, Zervas", d: "Gig worker classification, income volatility, collective action, EU Platform Workers Directive, climate impact of the sharing economy" } },
+      { text: "<strong>E-Commerce & Mobile Commerce</strong> — recommender systems, personalization, and conversion", hot: false, src: "im",
+        detail: { q: "How do consumers decide in online shopping? How to optimize trust, personalization, conversion?", t: "Elaboration Likelihood Model, trust theory, decision fatigue, impulse buying, social influence", m: "Clickstream analysis, A/B testing, conversion modeling, eye-tracking", s: "Gefen, Pavlou, Adomavicius, Jannach", d: "Online reviews, influencer marketing, live commerce, cross-border e-commerce, AR try-on, LLM-personalized recommendations, social virality" } },
+      { text: "<strong>Crowdsourcing & Crowdfunding</strong> — collective intelligence, open innovation, crowdfunding platform mechanisms", hot: false, src: "isr",
+        detail: { q: "How does distributed collaboration efficiently produce knowledge and funding? How are incentive, quality, and signaling mechanisms designed?", t: "Collective intelligence, open innovation, signaling theory, herd behavior, reputation economy", m: "Crowdfunding panel data, natural experiments, platform partnership data, A/B testing", s: "Mollick, Kuppuswamy, Burtch, Greenberg", d: "Wikipedia, Kaggle, Kickstarter; goal-gradient effects, early endorsement, Web3 crowdfunding (ICO, NFT), fan economy" } },
+      { text: "<strong>Digital Payments & FinTech</strong> — blockchain, DeFi, central-bank digital currencies", hot: true, src: "",
+        detail: { q: "How are digital payment infrastructures, crypto, and DeFi adopted, governed, and regulated?", t: "Monetary theory, decentralized trust, payment-system economics, network effects", m: "On-chain data analysis, natural experiments, macroeconomic modeling, case studies", s: "Makarov, Schoar, Böhme, Catalini", d: "Mobile payments' effect on consumption, DeFi systemic risk, CBDC macro implications, stablecoins, cross-border payment innovations" } },
+      { text: "<strong>Creator Economy</strong> — content platforms and live-stream commerce ecosystems", hot: true, src: "",
+        detail: { q: "How are creators on YouTube, TikTok, and Twitch incentivized, monetized, and retained?", t: "Attention economy, emotional labor, reputation economy, platform dependence", m: "Creator surveys, platform panels, recommender-algorithm audits, case studies", s: "Duffy, Poell, Cunningham, Craig", d: "Recommender incentive effects, creator anxiety, ad-revenue share, paid subscriptions, NFTs, fan economy, platform-creator power" } },
+      { text: "<strong>Online Matching Platforms</strong> — matching efficiency and mechanism design in digital intermediaries", hot: true, src: "ms",
+        detail: { q: "How do matching algorithms in job, dating, ride-hailing markets shape efficiency and fairness?", t: "Stable matching (Gale-Shapley), queuing theory, two-sided search, auction and game theory", m: "Game-theoretic modeling, platform-partnership experiments, algorithm audits", s: "Roth, Fradkin, Horton, Pallais", d: "Gender/geography bias in matching algorithms, reputation signals, two-sided screening, congestion in online dating markets" } },
+      { text: "<strong>Algorithmic Pricing & Market Power</strong> — welfare losses and structural asymmetry in data-driven pricing", hot: true, src: "ms",
+        detail: { q: "How does personalized pricing affect consumer welfare, firm profits, and market structure? Is there algorithmic collusion?", t: "Price discrimination (1st/2nd/3rd degree), algorithmic collusion, multi-learner dynamic games", m: "Web scraping + pricing panels, lab experiments, counterfactual simulation, field audits", s: "Calvano, Chen, Dubé, Misra", d: "Airbnb/Uber dynamic pricing, Amazon personalized pricing, antitrust and EU price-transparency directives, consumer backlash to AI pricing" } },
+      { text: "<strong>Digital Advertising & MarTech</strong> — programmatic ads, attribution, precise targeting", hot: false, src: "isr",
+        detail: { q: "How do real-time bidding, ad attribution, and cross-device tracking work, and how are they evolving in the privacy era?", t: "Auction theory (GSP, VCG), attribution models (data-driven vs. rule-based), marketing mix modeling (MMM)", m: "Ad experiments, causal forests, synthetic control, IPTV/mobile device experiments", s: "Edelman, Ostrovsky, Lewis, Blake", d: "Post-cookie ad ecosystem, iOS ATT impact, federated learning, brand safety, MMM revival, AI-generated advertising" } },
+      { text: "<strong>Modeling Online Consumer Behavior</strong> — clickstream, conversion funnels, purchase decision analysis", hot: false, src: "im", isNew: true,
+        detail: { q: "How to infer consumer motivation, attention, and decision paths from clickstream data?", t: "Hidden Markov models, survival analysis, path analysis, multi-armed bandits, behavioral economics", m: "Clickstream + purchase logs, A/B testing, structural estimation", s: "Montgomery, Bucklin, Jerath", d: "Multi-channel attribution, decision hesitation, cart abandonment, RL-based personalization, context-aware recommendations" } }
+    ]
+  },
+  {
+    icon: "💰", color: "#f472b6", bg: "rgba(244,114,182,0.15)",
+    title: "Digital Finance & FinTech",
+    subtitle: "Digital Finance, FinTech & Algorithmic Trading",
+    tags: ["app", "new"],
+    isNew: true,
+    items: [
+      { text: "<strong>Digital Finance Ecosystems</strong> — mobile banking, digital wallets, financial inclusion", hot: true, src: "ms",
+        detail: { q: "How does digital finance affect inclusive finance? What are the empirical effects on consumption, savings, resilience, and gender equity?", t: "Financial development theory, information economics, behavioral finance, network effects", m: "Randomized controlled trials (RCT), difference-in-differences, regression discontinuity, mobile data", s: "Suri, Jack, Karlan, Bachas", d: "Access for the unbanked, mobile-money evidence, super-app financialization, embedded finance, BNPL, digital finance gender gap" } },
+      { text: "<strong>Robo-Advisors</strong> — AI-driven investment advice and wealth management", hot: true, src: "ms",
+        detail: { q: "How does automated wealth management affect investor behavior and market efficiency? Can it correct behavioral biases?", t: "Behavioral finance, over-trading, disposition effect, principal-agent, trust calibration", m: "Platform-partnership panel data, RCTs, counterfactual portfolio simulation, questionnaires", s: "D'Acunto, Rossi, Loos, Pagel", d: "Advice quality, user trust, hybrid human-AI advisors, LLM-driven financial planning, AI × behavioral economics" } },
+      { text: "<strong>AI-Enabled Financial Decisions</strong> — machine learning in credit, risk control, and pricing", hot: true, src: "ms",
+        detail: { q: "Applications and risks of ML in credit scoring, fraud detection, insurance pricing, and algorithmic trading", t: "Credit rationing, signaling theory, algorithmic fairness, model risk management", m: "Alternative data modeling, causal ML, counterfactual fairness, model monitoring", s: "Fuster, Goldsmith-Pinkham, Mullainathan", d: "Alternative data (social, mobile), model drift, racial/gender bias, Fair Lending, Algorithmic Accountability Act" } },
+      { text: "<strong>Crypto & Decentralized Finance</strong> — DeFi protocols, token economics, regulatory challenges", hot: false, src: "",
+        detail: { q: "Economic properties, governance mechanisms, risks, and regulation of Bitcoin, Ethereum, and DeFi protocols", t: "Token economics, decentralized governance, public-good provision, principal-agent", m: "On-chain data analysis, event studies, natural experiments, DAO voting data", s: "Makarov, Schoar, Cong, Gan", d: "Crypto assets as payment vs. speculation, DAO governance, smart-contract exploits, DeFi systemic risk, stablecoin systemic importance" } },
+      { text: "<strong>InsurTech</strong> — digital underwriting, claims automation", hot: false, src: "",
+        detail: { q: "Applications and ethics of IoT and AI in insurance product innovation, pricing, and claims", t: "Information asymmetry (adverse selection, moral hazard), actuarial theory, classification economics", m: "UBI (usage-based insurance) data, wearable data, natural experiments, regulatory evaluation", s: "Soleymanian, Weigert", d: "Usage-based auto insurance, wearable health insurance, parametric insurance, platform insurance (Lemonade), embedded insurance, algorithmic discrimination" } },
+      { text: "<strong>Systemic Risk in Digital Finance</strong> — contagion of technical failures, flash crashes, algorithmic resonance", hot: true, src: "ms",
+        detail: { q: "How do algorithmic trading, API dependencies, and cloud infrastructure affect financial stability?", t: "Systemic risk, network externalities, operational resilience, critical infrastructure theory", m: "High-frequency microstructure analysis, network analysis, counterfactual simulation, event studies", s: "Kirilenko, Budish, Easley, O'Hara", d: "2010 flash crash, algorithmic herding, cloud single points of failure (AWS, Cloudflare), MiFID II, DORA, supply-chain dependencies" } }
+    ]
+  },
+  {
+    icon: "📐", color: "#a78bfa", bg: "rgba(167,139,250,0.15)",
+    title: "Computational Economics & Mechanism Design",
+    subtitle: "Computational Economics, Mechanism Design & Market Design",
+    tags: ["tech", "new"],
+    isNew: true,
+    items: [
+      { text: "<strong>Auction Theory & Digital Markets</strong> — spectrum auctions, ad bidding, incentive-compatible mechanisms", hot: true, src: "isr",
+        detail: { q: "How should auction mechanisms in digital markets be designed for incentive compatibility, revenue, and efficiency?", t: "VCG, GSP, first/second-price auctions, Myerson's optimal auction", m: "Analytical modeling, lab experiments, field experiments, natural experiments", s: "Milgrom, Edelman, Ostrovsky, Varian", d: "Evolution of Google/Facebook ad auctions, 5G spectrum auctions, NFT auctions, AI-driven bid shading" } },
+      { text: "<strong>Revenue Management & Dynamic Pricing</strong> — revenue optimization in algorithmic economies", hot: true, src: "ms",
+        detail: { q: "How does dynamic pricing in airlines, hotels, and retail maximize revenue, and how does online learning fit in?", t: "Stochastic control, online learning (UCB, Thompson Sampling), multi-armed bandits, demand learning", m: "Simulation, platform-partnership experiments, structural estimation, counterfactual simulation", s: "Besbes, Zeevi, Chen, Farias", d: "Causal-RL-based pricing, price fairness, algorithmic collusion detection, LLM-generated pricing reasoning" } },
+      { text: "<strong>Information Asymmetry & Signaling Games</strong> — lemon problems and reputation mechanisms on digital platforms", hot: false, src: "isr",
+        detail: { q: "How do reputation, certification, and guarantees mitigate lemon problems in online markets?", t: "Akerlof's lemons, Spence signaling, reputation models, Bayesian games", m: "Platform panel data, natural experiments, lab experiments, field audits", s: "Resnick, Zeckhauser, Tadelis, Nosko", d: "eBay/Uber reputation systems, detection of AI-generated reviews, reputation inflation, cross-platform reputation transfer" } },
+      { text: "<strong>Network Effects & Platform Competition Modeling</strong> — economic analysis of positive/negative externalities and lock-in", hot: false, src: "",
+        detail: { q: "How do network effects drive platform tipping? How to model multi-homing, lock-in, and switching costs?", t: "Direct/indirect network effects, two-sided markets, dynamic games, differential equations", m: "Dynamic-game modeling, structural estimation, natural experiments, event studies", s: "Katz, Shapiro, Farrell, Rochet, Tirole", d: "Twitter vs. Threads competition, console-generation wars, food-delivery platform wars, regulatory interventions on tipping" } },
+      { text: "<strong>Energy Trading & Logistics Optimization</strong> — large-scale markets intermediated by digital platforms", hot: false, src: "isr",
+        detail: { q: "How to design digital intermediation in energy markets (electricity, renewable credits) and logistics (freight matching)?", t: "Market design, mechanism design, optimal transport, dual transition", m: "Optimization + game theory, simulation, platform-partnership data", s: "Bichler, Cramton, Mas-Colell", d: "P2P electricity trading, blockchain-based power markets, Uber Freight, market design under ESG" } },
+      { text: "<strong>Game Theory & Strategic Behavior</strong> — multi-party games among users, platforms, regulators", hot: false, src: "ms",
+        detail: { q: "How to analyze strategic interactions among platforms, sellers, buyers, and regulators in multi-layer games?", t: "Dynamic games, mechanism design, information design (Bayesian persuasion), contract theory", m: "Game-theoretic modeling, lab experiments, field experiments, counterfactual simulation", s: "Tadelis, Camerer, Immorlica, Kamenica", d: "Platform self-preferencing, regulatory arbitrage, strategic information disclosure, games among learning agents" } }
+    ]
+  },
+  {
+    icon: "📱", color: "#f472b6", bg: "rgba(244,114,182,0.15)",
+    title: "Social Media & Digital Society",
+    subtitle: "Social Media, Digital Society & Wellbeing",
+    tags: ["org"],
+    items: [
+      { text: "<strong>Social Media Analytics</strong> — diffusion dynamics, public opinion, and social influence", hot: false, src: "jmis",
+        detail: { q: "How does information diffuse through social networks? Opinion dynamics, social influence, and how platform algorithms shape them", t: "Social influence theory, network diffusion models, opinion dynamics, information cascades", m: "Large-scale API data, network analysis, computational social science, natural experiments", s: "Aral, Bakshy, Centola, Watts", d: "Opinion polarization, echo chambers, algorithmic shaping of diffusion, detection and provenance of AI-generated content" } },
+      { text: "<strong>Misinformation & Disinformation</strong> — deepfakes, rumor detection, and governance", hot: true, src: "icis",
+        detail: { q: "How does misinformation emerge, spread, and get corrected? Effectiveness of platform and user-level interventions", t: "Truth-default theory, motivated reasoning, cognitive fluency, source evaluation, prebunking", m: "Field experiments, fact-checking databases, crowdsourced verification, computational text analysis", s: "Lazer, Vosoughi, Pennycook, Grinberg", d: "Deepfake detection, election misinformation, AI-generated fake news, pre-bunking/inoculation, platform label effects" } },
+      { text: "<strong>Digital Wellbeing</strong> — screen time, addiction, and mental health", hot: true, src: "",
+        detail: { q: "How does screen time and algorithmic feeds causally affect mental health and subjective wellbeing?", t: "Self-determination theory, positive psychology, digital fatigue, social comparison theory", m: "Experience sampling, phone-use logs, RCT interventions, longitudinal panels", s: "Twenge, Orben, Przybylski, Vanden Abeele", d: "TikTok effects on adolescents, effectiveness of digital detox, screen-time policy, AI-companion effects on loneliness" } },
+      { text: "<strong>Online Communities & Collective Action</strong> — formation and evolution of virtual communities", hot: false, src: "ejis",
+        detail: { q: "How do virtual communities form, sustain, and mobilize collective action? How do leaders and norms emerge?", t: "Collective action (Olson), social capital, identity, connective action (Bennett)", m: "Ethnography, community panels, event tracing, interviews, network analysis", s: "Kraut, Faraj, Preece, Bennett & Segerberg", d: "Reddit/Discord community evolution, AI's effect on community ecology, transnational digital collective action, community fragmentation" } },
+      { text: "<strong>Digital Divide & Social Equity</strong> — information inequality and vulnerable groups", hot: false, src: "ejis",
+        detail: { q: "How is information inequality produced? Its cumulative and intersectional impact on vulnerable groups", t: "Three-level digital divide, Matthew effect, digital capital, intersectionality", m: "Demographic data, cross-national comparison, intervention experiments, participatory research", s: "Van Dijk, Hargittai, Robinson, Lutz", d: "AI divide, broadband access inequality, digital inclusion policy, cross-generational divide, distribution of AI infrastructure" } },
+      { text: "<strong>Digital Work & Remote Collaboration</strong> — hybrid work, virtual teams", hot: true, src: "jit",
+        detail: { q: "How do remote/hybrid work arrangements affect productivity, collaboration quality, mental health, and organizational culture?", t: "Job design theory, work-life boundary theory, computer-mediated communication (CMC), social presence", m: "Natural experiments (COVID), diary studies, administrative data, field studies", s: "Bloom, Choudhury, Barrero, Golden", d: "Hybrid work as the new normal, digital nomads, virtual team collaboration, AI collaboration tools, remote monitoring and trust" } },
+      { text: "<strong>Short-Video Platforms & Adolescent Mental Health</strong> — psychological effects of TikTok/Douyin on (especially young) users", hot: true, src: "isr",
+        detail: { q: "Causal effects of short-video recommender systems on users' (especially adolescents') psychology, attention, and emotion", t: "Digital stress, comparison theory, attention economy, recommender-algorithm dynamics, intermittent reinforcement", m: "Experience sampling, use logs, RCTs, longitudinal tracking, adolescent cohort studies", s: "Montag, Orben, Primack, Valkenburg", d: "Short-video addiction, causal algorithmic effects on mental health, time-limit policies, regulation to protect minors" } }
+    ]
+  },
+  {
+    icon: "🔒", color: "#a78bfa", bg: "rgba(167,139,250,0.15)",
+    title: "Cybersecurity & Privacy",
+    subtitle: "Cybersecurity, Privacy & Trust",
+    tags: ["tech"],
+    items: [
+      { text: "<strong>Information Security Management</strong> — security policies, threat detection and response", hot: false, src: "misq",
+        detail: { q: "How do organizations formulate, enforce, and audit security policies? How to architect threat detection and response systems?", t: "Protection motivation theory (PMT), deterrence theory, security maturity models, zero-trust architecture", m: "Security-incident analysis, organizational surveys, penetration testing, cross-organization comparison", s: "Dhillon, Siponen, Straub, Warkentin", d: "Zero-trust architectures, AI-driven SOC, supply-chain security, ransomware defense, cloud security posture management (CSPM)" } },
+      { text: "<strong>Privacy Protection & Compliance</strong> — GDPR, data sovereignty, privacy computing", hot: true, src: "icis",
+        detail: { q: "How is privacy measured, protected, and complied with? Implementation effects of GDPR/CCPA/PIPL", t: "Multi-dimensional privacy (Solove), privacy paradox, contextual integrity (Nissenbaum)", m: "Compliance audits, consumer surveys, privacy-enhancing technologies, policy evaluation", s: "Solove, Nissenbaum, Westin, Acquisti", d: "Differential privacy, federated learning, privacy computing, children's privacy, cross-border data flows, AI training-data privacy" } },
+      { text: "<strong>User Security Behavior</strong> — phishing defense, password hygiene, security awareness", hot: false, src: "im",
+        detail: { q: "Why do users comply with or violate security rules? How to sustainably improve awareness and behavior?", t: "Protection motivation theory, theory of planned behavior, neutralization theory, deterrence theory", m: "Experiments, surveys, phishing tests, behavioral logs", s: "Siponen, Vance, D'Arcy, Willison", d: "Phishing defense, password behavior, security fatigue, AI-generated personalized phishing attacks" } },
+      { text: "<strong>Trust & Transparency</strong> — digital trust mechanisms, reputation systems", hot: false, src: "jmis",
+        detail: { q: "How is trust in digital systems built, maintained, and repaired? How does transparency affect trust calibration?", t: "Mayer trust model (ability-benevolence-integrity), initial trust, trust transfer, explainable AI", m: "Experiments, surveys, web scraping, cross-cultural comparison", s: "Gefen, McKnight, Pavlou, Komiak", d: "AI trust, algorithmic transparency, explainability effects on trust, brand-platform trust transfer, trust repair" } },
+      { text: "<strong>AI Safety & Alignment</strong> — large-model safety, jailbreak defense", hot: true, src: "",
+        detail: { q: "How are large models attacked, jailbroken, and misused? How to align them with human values and intent?", t: "AI alignment theory, adversarial ML, value learning, controllable AI, RLHF", m: "Adversarial examples, jailbreak testing, red-teaming, alignment benchmarks", s: "Hendrycks, Christiano, Russell, Ganguli", d: "Jailbreak defense, prompt injection, model stealing, AI-generated malicious code, model backdoors, Constitutional AI" } },
+      { text: "<strong>Supply-Chain Security & Resilience</strong> — protecting supply chains under cyber attack", hot: false, src: "dss",
+        detail: { q: "How can supply chains be protected under cyber attack? How to build resilience and visibility?", t: "System resilience, complex adaptive systems, supply-chain risk management (SCRM)", m: "Event studies, network analysis, simulation, cross-industry case studies", s: "Sheffi, Simchi-Levi, Ivanov", d: "SolarWinds-level attacks, software supply chain (SBOM), open-source dependency risk, AI supply-chain attacks, four-party collaborative defense" } },
+      { text: "<strong>Fraud-Detection Decision Support</strong> — intelligent early warning for financial fraud and AML", hot: false, src: "dss", isNew: true,
+        detail: { q: "How to use ML and DSS to detect financial fraud, money laundering, and identity theft?", t: "Anomaly detection, graph neural networks, risk scoring, expert systems", m: "Supervised/semi-supervised learning, graph algorithms, real-time stream processing, adversarial examples", s: "Chen, Abbasi, West, Bhattacharyya", d: "GenAI fraud detection, cross-chain AML, identity-theft detection, false-positive cost management, AI-vs-AI adversarial dynamics" } }
+    ]
+  },
+  {
+    icon: "🏥", color: "#34d399", bg: "rgba(52,211,153,0.15)",
+    title: "Health Information Systems",
+    subtitle: "Health IS & Digital Health",
+    tags: ["app"],
+    items: [
+      { text: "<strong>Electronic Health Records (EHR)</strong> — healthcare informatization and interoperability", hot: false, src: "",
+        detail: { q: "How does EHR affect care quality, cost, and clinical workflow? How is interoperability achieved?", t: "Sociotechnical systems, information integration, business process redesign, healthcare quality theory", m: "Case studies, panel data, natural experiments (HITECH Act), interviews", s: "Agarwal, Bardhan, Kohli, Jha", d: "FHIR standard, AI-driven EHRs, physician EHR burnout, global interoperability, patient data portability rights" } },
+      { text: "<strong>Telemedicine & Digital Health</strong> — wearables, remote care", hot: true, src: "",
+        detail: { q: "How do telehealth and wearables change care delivery, patient outcomes, and costs?", t: "Technology-mediated care, patient engagement theory, self-tracking (quantified self)", m: "RCT, natural experiments (COVID), wearable data, patient-outcome research", s: "Bashshur, Kvedar, Topol, Sharma", d: "Post-COVID telehealth, AI-assisted remote diagnosis, chronic-disease management, digital hospitals, cross-border care" } },
+      { text: "<strong>AI-Assisted Medical Decisions</strong> — clinical decision support, medical imaging AI", hot: true, src: "",
+        detail: { q: "Effectiveness and adoption conditions for AI in clinical decision support, imaging diagnosis, and drug discovery", t: "Clinical decision support theory, explainable AI, automation bias, human-AI collaboration", m: "Field experiments, diagnostic-accuracy comparisons, adoption surveys, doctor-AI pairing studies", s: "Rajkomar, Topol, Mullainathan, Esteva", d: "AI radiology, doctor-AI complementarity, algorithmic fairness (racial bias), FDA AI medical-device regulation, clinical embedding" } },
+      { text: "<strong>Public Health Informatics</strong> — epidemic surveillance, health data governance", hot: false, src: "",
+        detail: { q: "How can IS monitor, warn, and respond to public health crises? How to balance privacy and public interest in data governance?", t: "Health information ecology, epidemic modeling, digital surveillance, systems thinking", m: "Large-scale surveillance data, spatiotemporal epidemic modeling, social-media flu tracking", s: "Brownstein, Salathé, Viboud, Sarker", d: "Lessons from COVID digital tracking, AI epidemic forecasting, wastewater surveillance, bioterror early warning, ethics of digital contact tracing" } },
+      { text: "<strong>Patient Engagement & Health Literacy</strong> — patient portals and digital patient education", hot: false, src: "",
+        detail: { q: "How do patients use digital tools to manage health? How is health literacy stratified and intervened on?", t: "Patient empowerment, self-efficacy, shared decision-making, health belief model", m: "Patient-portal use data, RCTs, interviews, health-literacy scales", s: "Street, Wakefield, Kim, Or", d: "AI-powered personal health assistants, changes in patient-physician communication, digital health literacy gap, LLM medical consultation" } },
+      { text: "<strong>Mental Health Technology</strong> — digital therapeutics, AI counseling", hot: true, src: "",
+        detail: { q: "Effects of digital therapeutics and AI counseling on mental health outcomes and adherence", t: "Cognitive behavioral therapy, digital intervention theory, therapeutic alliance, digital psychiatry", m: "RCTs, wearable-app logs, longitudinal tracking, adherence research", s: "Torous, Mohr, Firth, Insel", d: "AI therapists (Woebot, Replika), immersive VR therapy, ethical issues (AI emotional dependency, suicide intervention)" } },
+      { text: "<strong>mHealth Systems & Information Environment</strong> — effectiveness of mHealth moderated by users' information ecology", hot: false, src: "isr", isNew: true,
+        detail: { q: "How is the effectiveness of mHealth moderated by users' information ecology (family, community, media)?", t: "Media ecology, information environment theory, social influence, multi-level theory", m: "Field experiments, sensor data, information-ecology mapping, social-network analysis", s: "Bhat, Nahum-Shani, Free", d: "mHealth in low-income countries, adherence design, AI-personalized interventions, signal degradation by information noise, multilingual health AI" } }
+    ]
+  },
+  {
+    icon: "⚖️", color: "#34d399", bg: "rgba(52,211,153,0.15)",
+    title: "IS Ethics, Policy & Sustainability",
+    subtitle: "Ethics, Policy, Responsibility & Sustainability",
+    tags: ["org"],
+    items: [
+      { text: "<strong>Data Ethics & Responsible AI</strong> — fairness, accountability, transparency", hot: true, src: "icis",
+        detail: { q: "How to operationalize principles of fairness, accountability, and transparency into design, development, and governance practices?", t: "Floridi's information ethics, Mittelstadt's six AI ethics principles, ethics of care, virtue ethics, value-sensitive design (VSD)", m: "Principle-to-practice translation research, stakeholder analysis, algorithmic ethics audit, AI impact assessment (AIA)", s: "Floridi, Mittelstadt, Martin, Gal, Friedman", d: "Critique of ethics washing, regional variation in ethics principles, responsible innovation (RRI), data rights of children and vulnerable groups" } },
+      { text: "<strong>Digital Regulation & Policy</strong> — antitrust, data laws, cross-border governance", hot: true, src: "icis",
+        detail: { q: "How to institutionally balance innovation, competition, fairness, national security, and privacy protection?", t: "Regulatory economics, institutional change, policy feedback theory, polycentric governance (Ostrom), regulatory capture", m: "Policy text analysis, regulatory impact analysis (RIA), cross-national comparison, policy experiments and sandboxes", s: "Edwards, Lynskey, Veale, Graef, Gasser", d: "Compliance impact of EU AI Act / DMA / DSA; GDPR cross-border flows, platform liability, child protection, algorithmic regulation, sandbox governance" } },
+      { text: "<strong>Green IS & Sustainability</strong> — IT carbon footprint, green computing, ESG", hot: true, src: "",
+        detail: { q: "How can IT's own environmental footprint be reduced, and how can IS enable sustainability transitions in organizations and society?", t: "Green IS framework (Melville), circular economy, multi-level perspective on socio-technical transition, earth-systems science", m: "Life-cycle assessment (LCA), carbon accounting, industry panels, design science research, system-dynamics simulation", s: "Melville, Watson, Seidel, Corbett, Malhotra", d: "Data-center energy and siting, carbon footprint of AI training, supply-chain ESG visibility, climate tech, ESG data standards and assurance" } },
+      { text: "<strong>Digital Labor Rights</strong> — platform labor, AI's impact on employment", hot: true, src: "",
+        detail: { q: "How are the rights, income, and wellbeing of platform laborers, AI data labelers, and gig workers protected?", t: "Labor process theory, labor law economics, global value chains, intimate exploitation", m: "Worker surveys, platform administrative data, cross-country comparison, field interviews, natural experiments", s: "Gray & Suri, Berg, Graham, Wood, Rosenblat", d: "Invisible ghost work of labelers, AI's impact on white-collar employment, cross-border platform labor rights, collective bargaining and redistribution" } },
+      { text: "<strong>Digital Colonialism & Global Equity</strong> — technology hegemony, IS in developing countries", hot: false, src: "",
+        detail: { q: "How does tech hegemony reproduce old dependencies in the Global South? Where are alternative digital pathways?", t: "Postcolonial theory, dependency theory, political economy of technology, decolonial computing, ICT4D", m: "Southern-perspective comparative cases, transnational digital value-chain tracing, participatory research, historical analysis", s: "Couldry & Mejias, Ricaurte, Avgerou, Walsham, Heeks", d: "Cloud sovereignty, data colonialism, LLM linguistic/value hegemony, capacity building in the South, data trusts, localized digital public goods" } },
+      { text: "<strong>Twin Transition</strong> — digital + green synergy", hot: true, src: "icis",
+        detail: { q: "How do digital and green transitions co-evolve? What inherent tensions and co-evolution mechanisms exist?", t: "Sociotechnical transition, multi-level perspective (MLP), systemic innovation, ecological modernization, coupled transitions", m: "Transition-path studies, multi-case comparison, system-dynamics simulation, policy-mix evaluation", s: "Geels, Grubler, Seidel, Watson, Malhotra", d: "AI-enabled carbon reduction vs. AI's own energy intensity paradox, digital twins for energy transition, circular economy + digitization, ESG data governance" } }
+    ]
+  },
+  {
+    icon: "📊", color: "#a78bfa", bg: "rgba(167,139,250,0.15)",
+    title: "Data Management & Business Intelligence",
+    subtitle: "Data Analytics, BI & Knowledge Management",
+    tags: ["tech"],
+    items: [
+      { text: "<strong>Big Data Analytics & BI</strong> — data-driven decisions, dashboard design", hot: false, src: "dss",
+        detail: { q: "How do organizations extract decision value from big data? How to design BI tools, dashboards, and analytic workflows?", t: "Data value chain, business-analytics maturity, decision support theory", m: "Organizational cases, analytic-software usage data, performance panels, user studies", s: "Chen, Watson, Wixom, Davenport", d: "Self-service BI, real-time analytics, AI-assisted BI (Copilot in BI), disconnect between analytics and decisions, data-driven culture" } },
+      { text: "<strong>Knowledge Management Systems</strong> — organizational knowledge sharing, expert systems", hot: false, src: "misq",
+        detail: { q: "How do organizations share explicit and tacit knowledge through KMS? How to promote organizational learning?", t: "Nonaka SECI, knowledge-sharing incentives, social capital, expert systems", m: "Organizational surveys, network analysis, KMS usage logs, interviews", s: "Nonaka, Alavi, Leidner, Wasko", d: "LLM + RAG reshape KMS, enterprise ChatGPT, knowledge-worker AI assistants, tacit-knowledge codification" } },
+      { text: "<strong>Data Governance & Data Quality</strong> — master data management, data standards", hot: true, src: "im",
+        detail: { q: "How do data governance frameworks ensure quality, compliance, availability, and trustworthiness?", t: "Governance frameworks (DCAM/DAMA), data ownership, master data management (MDM)", m: "Organizational cases, compliance audits, quality assessment, cross-industry comparison", s: "Otto, Weber, Wende", d: "Data governance in the AI era, data contracts, data-as-a-product, data lineage, data observability" } },
+      { text: "<strong>Predictive & Prescriptive Analytics</strong> — ML applications in business", hot: false, src: "dss",
+        detail: { q: "How does ML embed in business processes? The prediction-to-decision bridge", t: "Analytics maturity levels, model lifecycle, MLOps, decision engineering", m: "Predictive model development, simulation, business-performance evaluation, A/B testing", s: "Shmueli, Delen, Sharda", d: "Causal ML, AutoML, prescriptive analytics, decision engineering, model observability" } },
+      { text: "<strong>NLP Applications</strong> — text mining, sentiment analysis, chatbots", hot: true, src: "dss",
+        detail: { q: "Applications and limitations of text mining, sentiment analysis, and dialog systems in business contexts", t: "Vector embeddings, topic models (LDA), pretrained language models, dialog systems", m: "Large-scale text analysis, NLP benchmarks, A/B testing, human evaluation", s: "Cambria, Liu, Lau, Abbasi", d: "LLMs in customer service/law/finance, multilingual NLP, RAG architectures, bias and hallucination detection" } },
+      { text: "<strong>Data Productization & Data Markets</strong> — data-as-asset, data exchanges", hot: true, src: "jmis",
+        detail: { q: "How can data become a tradable asset? How do data markets operate and price?", t: "Data economics, information pricing, data ownership theory, public goods/club goods", m: "Data-market case studies, auction experiments, pricing research, valuation", s: "Koutris, Stahl, Acemoglu, Jones", d: "Data trusts, data interoperability, compliance-trading exchanges, AI training-data markets, creator data compensation" } },
+      { text: "<strong>Causal Inference & Experimental Design</strong> — A/B testing, IV, RDD in IS", hot: true, src: "ms",
+        detail: { q: "How to identify true causal relationships from observational data or experiments and transfer them to new contexts?", t: "Rubin causal model, DAGs, instrumental variables, regression discontinuity, synthetic control", m: "A/B testing, instrumental variables, synthetic control, causal forests", s: "Imbens, Athey, Angrist, Pearl", d: "Causal ML, platform A/B testing infrastructure, causal identification of conversion, causal AI, counterfactual prediction" } },
+      { text: "<strong>Optimization & Prescriptive Models</strong> — OR methods integrated into business decisions", hot: false, src: "dss", isNew: true,
+        detail: { q: "How can OR methods integrate with ML and land in business decisions?", t: "Linear/integer programming, robust optimization, stochastic optimization, online learning", m: "Optimization solvers, simulation, counterfactual evaluation, model-decision coupling", s: "Bertsimas, Ben-Tal, Mišić", d: "Large-scale scheduling (Uber, Amazon), AI + optimization fusion, robust supply chains, climate optimization, end-to-end predict-then-optimize" } },
+      { text: "<strong>Group Decision Support Systems (GDSS)</strong> — structured platforms for multi-party decisions", hot: false, src: "dss", isNew: true,
+        detail: { q: "How do digital tools support multi-party decision-making, conflict resolution, and bias mitigation?", t: "Group decision theory, social choice, distributed cognition, bias-mitigation mechanisms", m: "Experiments, field cases, meeting-log analysis", s: "DeSanctis, Gallupe, Dennis, Nunamaker", d: "Remote GDSS, AI-mediated meetings, thinking tools (Miro + AI), group intelligence aggregation, LLM-as-facilitator" } }
+    ]
+  },
+  {
+    icon: "🎓", color: "#34d399", bg: "rgba(52,211,153,0.15)",
+    title: "Digital Learning & IS Pedagogy",
+    subtitle: "Digital Learning & IS Pedagogy",
+    tags: ["app"],
+    items: [
+      { text: "<strong>Online Education & MOOCs</strong> — learning-platform design and effectiveness", hot: false, src: "",
+        detail: { q: "Learning effectiveness, completion rates, scaling mechanisms, and equity of MOOCs and online learning platforms", t: "Self-directed learning theory, social learning, peer learning, learning analytics", m: "Large-scale learning logs, RCTs, learner surveys, panel analysis", s: "Hone, Breslow, Reich, Kizilcec", d: "MOOC 2.0, LLM-driven personalization, micro-credentials, professional online learning, global learner equity" } },
+      { text: "<strong>AI-Enabled Education</strong> — adaptive learning, AI tutors, automated assessment", hot: true, src: "",
+        detail: { q: "How do AI tutors, adaptive learning, and automated assessment change teaching and learning processes and outcomes?", t: "Intelligent tutoring systems (ITS), adaptive learning, zone of proximal development (ZPD), assessment theory", m: "Field experiments, learning-path analysis, RCTs, adoption surveys", s: "VanLehn, Koedinger, Woolf, Baker", d: "LLMs as AI tutors (Khanmigo), AI cheating and academic integrity, AI personalized learning, learning ethics" } },
+      { text: "<strong>IS Curriculum Design</strong> — preparing future-ready IS talent", hot: false, src: "icis",
+        detail: { q: "How to design curricula to cultivate future IS talent? Skill frameworks and competency building", t: "Competency frameworks, curriculum theory, learning-outcome assessment, AACSB/AIS guidelines", m: "Curriculum audits, student employment tracking, industry surveys, employer interviews", s: "Topi, Gorgone, Valacich, Leidig", d: "AI-literacy courses, data science + business fusion, ethics integration, micro-credential trends, industry-academic collaboration" } },
+      { text: "<strong>Learning Analytics & Educational Data Mining</strong> — behavioral tracking and intervention", hot: false, src: "",
+        detail: { q: "How can learner data reveal patterns, warn of risks, and enable personalized interventions?", t: "Learning analytics framework, behavioral traces, ML applications, causal analysis", m: "LMS logs, clickstream, ML prediction, RCT interventions", s: "Siemens, Baker, Romero, Ventura", d: "AI early warning, privacy ethics, fairness (race/SES), real-time interventions, learner agency" } },
+      { text: "<strong>Gamified Learning & Simulation</strong> — immersive educational experiences", hot: false, src: "",
+        detail: { q: "How do games and simulations enhance motivation, situational transfer, and meta-cognition?", t: "Flow theory, experiential learning, situated learning, cognitive load", m: "Experiments, experience sampling, learning-performance measurement, log analysis", s: "Gee, Squire, Steinkuehler, Hamari", d: "Metaverse learning, AR/VR vocational training, serious games, AI-generated instructional simulations, soft-skill training" } }
+    ]
+  },
+  {
+    icon: "🔬", color: "#f472b6", bg: "rgba(244,114,182,0.15)",
+    title: "IS Organizing & Social Theory",
+    subtitle: "Organizing, Institutions & Sociotechnical Studies",
+    tags: ["org", "new"],
+    isNew: true,
+    items: [
+      { text: "<strong>Sociomateriality & Technology Practice</strong> — mutual constitution of IT and organizing", hot: false, src: "io",
+        detail: { q: "How do technology and organizational practice co-constitute and embed each other? How are materiality and meaning inseparable?", t: "Orlikowski's entanglement, Barad's agential realism, Schatzki's practice theory, Latour's ANT", m: "Ethnography, apparatus analysis, video analysis, material semiotics", s: "Orlikowski, Leonardi, Scott, Suchman, Mazmanian", d: "Digital infrastructure studies, AI-embedded professional work, algorithms as material-discursive phenomena, material-spatial reconfiguration of remote work" } },
+      { text: "<strong>Institutional Theory & Digitization</strong> — legitimacy and isomorphism driving IT adoption", hot: false, src: "io",
+        detail: { q: "How is digitization adoption shaped by legitimacy pressures, isomorphism, and institutional logics?", t: "DiMaggio-Powell isomorphism, Scott's three institutional pillars (regulative/normative/cultural-cognitive), institutional work, institutional complexity", m: "Cross-organizational/cross-national comparative cases, event-history analysis, longitudinal panels, archival research", s: "Scott, Orlikowski & Barley, Currie, Mignerat & Rivard", d: "Transnational digital isomorphism vs. local translation, institutional infrastructure of digital platforms, institutionalization of AI compliance, ESG-compliance isomorphism" } },
+      { text: "<strong>Practice-Theoretic IS</strong> — IT use and meaning-making in everyday work", hot: false, src: "io",
+        detail: { q: "How do people 「do」 IT in everyday work? How is meaning produced and evolved in practice?", t: "Schatzki's site ontology, Giddens's structuration, Bourdieu's habitus, Suchman's situated action", m: "Practice tracing, meeting/work video, shadowing, workplace studies", s: "Feldman, Orlikowski, Nicolini, Pentland", d: "Reconfiguration of remote-work practices, AI tools embedded in professional judgment, materiality of knowledge sharing, multi-site practices" } },
+      { text: "<strong>Knowledge Work in Digitized Organizations</strong> — tensions between professional authority and IT", hot: false, src: "ejis",
+        detail: { q: "How does IT reshape professional authority, judgment, occupational boundaries, and knowledge-worker identity?", t: "Abbott's system of professions, Freidson's professionalism, codification theory, knowledge-worker control", m: "Deep professional-domain ethnography, cross-industry comparison (doctors-lawyers-auditors), critical incident method", s: "Barley, Barrett, Faraj, Treem", d: "AI's reshaping of medicine/law/accounting, crises of professional authority, boundary-spanning knowledge work, re-professionalization" } },
+      { text: "<strong>Critical Management Studies</strong> — surveillance, power, and control of digital labor", hot: true, src: "io",
+        detail: { q: "How is IT mobilized as a tool for surveillance, control, and exploitation? How do the oppressed resist?", t: "Braverman's labor process, Foucault's panopticon, Zuboff's surveillance capitalism, critical theory", m: "Critical ethnography, discourse analysis, participatory action research, historical analysis", s: "Zuboff, Ball, Adler, Willmott", d: "Algorithmic surveillance and counter-surveillance, digital labor, panoptic performance management, worker resistance (algoactivism), unions and algorithmic collective bargaining" } },
+      { text: "<strong>Phenomenological & Hermeneutic IS Research</strong> — understanding IT's social meaning", hot: false, src: "isj",
+        detail: { q: "How does IT enter users' lifeworlds, existential experience, and self-understanding? How are meanings interpreted?", t: "Heidegger's being-in-the-world, Merleau-Ponty's phenomenology of the body, Gadamer's hermeneutics, Ricoeur's narrative", m: "Phenomenological interviews, thick description, IPA (Interpretative Phenomenological Analysis), interpretive case studies", s: "Introna, Mingers, Ciborra, Klein & Myers", d: "AI companions, bodily sensation in immersive tech, algorithmically-mediated self-construction, tech-mediated ethics, LLM effects on the ontology of language" } }
+    ]
+  },
+  {
+    icon: "🏗️", color: "#fbbf24", bg: "rgba(251,191,36,0.15)",
+    title: "Emerging Technologies & Infrastructure",
+    subtitle: "Emerging Tech, IoT & Infrastructure",
+    tags: ["frontier"],
+    items: [
+      { text: "<strong>IoT & Smart Cities</strong> — ubiquitous connectivity and urban computing", hot: false, src: "icis",
+        detail: { q: "How does IoT change urban operations, public services, residents' lives, and data governance?", t: "Urban computing, sensor networks, public-goods provision, participatory governance", m: "Sensor data, smart-city cases, policy evaluation, spatial analysis", s: "Batty, Zhang, Angelidou, Barns", d: "Digital-twin cities, smart transportation, AI + IoT, tensions between surveillance and civil liberties, low-carbon cities" } },
+      { text: "<strong>Blockchain & Decentralized Systems</strong> — Web3, DAOs, distributed governance", hot: false, src: "",
+        detail: { q: "Can blockchain truly decentralize? How do governance, efficiency, and adoption evolve?", t: "Distributed consensus, token economics, DAO governance, cryptoeconomics", m: "On-chain data analysis, natural experiments, case studies, game-theoretic modeling", s: "Beck, Rossi, Risius, Ølnes", d: "Enterprise blockchain, Web3 governance, DAO failure cases, on-chain identity, lessons from the NFT crash" } },
+      { text: "<strong>Edge Computing & Cloud-Native</strong> — distributed architecture, serverless", hot: false, src: "",
+        detail: { q: "How does edge-cloud orchestration reshape application performance, cost, and privacy?", t: "Distributed computing, systems architecture, QoS theory, serverless economics", m: "Performance benchmarks, architecture cases, cross-industry adoption, FinOps data", s: "Shi, Satyanarayanan, Zhang", d: "Edge AI, serverless economic models, hybrid cloud, FinOps, sustainable cloud computing, edge model deployment" } },
+      { text: "<strong>Digital Twin</strong> — virtual-physical mapping, industrial intelligence", hot: true, src: "",
+        detail: { q: "How do virtual mirrors of physical objects support decision-making, optimization, predictive maintenance, and collaborative design?", t: "Simulation theory, systems modeling, real-time data synchronization, predictive maintenance", m: "Industrial cases, simulation validation, cross-industry comparison, benefit evaluation", s: "Grieves, Tao, Kritzinger, Uhlemann", d: "Manufacturing digital twins, urban twins, AI + twin fusion, digital-twin ethics, digital mirrors' privacy implications" } },
+      { text: "<strong>Physical AI & Embodied Intelligence</strong> — robot perception-reasoning-action", hot: true, src: "isr",
+        detail: { q: "How are perception, reasoning, and action of robots/unmanned systems co-designed and deployed?", t: "Embodied cognition, reinforcement learning, robotics learning, multi-modal perception", m: "Simulation training, hardware experiments, multi-modal benchmarks, long-horizon task evaluation", s: "Brooks, Abbeel, LeCun, Levine", d: "Humanoid robots (Tesla Optimus), industrial robots + AI, home robots, autonomous-system ethics, safety verification" } },
+      { text: "<strong>Quantum Computing & IS</strong> — quantum algorithms and information processing", hot: false, src: "",
+        detail: { q: "How does quantum computing change the frontier of optimization, encryption, and simulation? Long-run implications for IS", t: "Quantum algorithms, entanglement, post-quantum cryptography, quantum advantage", m: "Quantum simulation, hardware experiments, algorithm benchmarks", s: "Preskill, Shor, Grover, Biamonte", d: "Post-quantum cryptography migration, quantum optimization applications, quantum ML, quantum internet, hybrid quantum-classical computing" } },
+      { text: "<strong>IS in Social-Sector Operations</strong> — operations optimization in nonprofits and public services", hot: false, src: "ms", isNew: true,
+        detail: { q: "How can IS and operations-science methods improve efficiency and equity in nonprofits and public services?", t: "Social enterprise, public value, constrained innovation, inclusive operations", m: "Multi-case studies, cross-sector comparison, policy evaluation, causal identification", s: "Chen, Pearson, Agarwal, Goldfinch", d: "Public-service digitization, disaster-response IS, low-resource AI deployment, social-impact measurement, public-private partnerships" } }
+    ]
+  }
+];
+
+const team = [
+  { emoji: "🇺🇸", name: "North American Behavioral School", role: "Behavioral science tradition", focus: "Technology adoption, user behavior, TAM/UTAUT", bg: "rgba(96,165,250,0.15)", border: "#60a5fa" },
+  { emoji: "🇪🇺", name: "European Critical School", role: "Critical & interpretive tradition", focus: "Sociotechnical systems, institutional theory, digital ethics", bg: "rgba(244,114,182,0.15)", border: "#f472b6" },
+  { emoji: "🔧", name: "Design Science Research", role: "Engineering / design tradition", focus: "IT artifact design, principles and evaluation", bg: "rgba(167,139,250,0.15)", border: "#a78bfa" },
+  { emoji: "🌏", name: "Asia-Pacific Digital Economy", role: "Platforms & digital innovation", focus: "Platform ecosystems, mobile commerce, transformation practice", bg: "rgba(52,211,153,0.15)", border: "#34d399" },
+  { emoji: "🌍", name: "Global-South IS / ICT4D", role: "Inclusive development", focus: "Digital divide, empowerment, social equity", bg: "rgba(251,191,36,0.15)", border: "#fbbf24" },
+  { emoji: "🔬", name: "Computational & Data Science", role: "Computational methods & AI", focus: "ML, NLP, algorithmic fairness, human-AI collaboration", bg: "rgba(96,165,250,0.15)", border: "#60a5fa" },
+  { emoji: "📈", name: "Computational Economics", role: "Economic-modeling tradition", focus: "Mechanism design, auctions, pricing, welfare analysis", bg: "rgba(244,114,182,0.15)", border: "#f472b6", isNew: true },
+  { emoji: "🏦", name: "Digital Finance & Operations", role: "MS interdisciplinary lens", focus: "FinTech, algorithmic trading, operations, risk modeling", bg: "rgba(167,139,250,0.15)", border: "#a78bfa", isNew: true }
+];
+
+// Render branches
+const branchesEl = document.getElementById('branches');
+branches.forEach((b, i) => {
+  const card = document.createElement('div');
+  card.className = 'branch-card' + (b.isNew ? ' new-card' : '');
+  card.dataset.tags = (b.tags || []).join(',');
+  card.dataset.isNew = b.isNew ? 'true' : 'false';
+  const newTag = b.isNew ? '<span class="new-tag">NEW</span>' : '';
+  const hasAnyDetail = (b.items || []).some(x => x.detail);
+  const expandAllBtn = hasAnyDetail
+    ? `<span class="expand-all-btn" onclick="event.stopPropagation();toggleAllDetails(this)">Expand / Collapse All</span>`
+    : '';
+  card.innerHTML = `
+    <div class="branch-header" onclick="this.parentElement.classList.toggle('expanded')">
+      <div class="branch-icon" style="background:${b.bg}">${b.icon}</div>
+      <div>
+        <div class="branch-title" style="color:${b.color}">${b.title}${newTag}${expandAllBtn}</div>
+        <div class="branch-subtitle">${b.subtitle}</div>
+      </div>
+      <div class="expand-icon">▼</div>
+    </div>
+    <div class="branch-body">
+      <div class="sub-list">
+        ${b.items.map(item => {
+          let badges = '';
+          if (item.hot) badges += '<span class="hot-badge">HOT</span>';
+          if (item.src) badges += `<span class="src-badge src-${item.src}">${item.src.toUpperCase()}</span>`;
+          if (item.isNew) badges += '<span class="src-badge src-new">NEW</span>';
+          const toggle = item.detail
+            ? `<span class="detail-toggle" onclick="event.stopPropagation();this.closest('.sub-item-wrap').classList.toggle('detail-open');this.textContent=this.closest('.sub-item-wrap').classList.contains('detail-open')?'Hide ▲':'Details ▼';">Details ▼</span>`
+            : '';
+          const detailBlock = item.detail ? `
+            <div class="sub-detail">
+              ${item.detail.q ? `<p><span class="detail-label">Core Question</span>${item.detail.q}</p>` : ''}
+              ${item.detail.t ? `<p><span class="detail-label">Key Theories</span>${item.detail.t}</p>` : ''}
+              ${item.detail.m ? `<p><span class="detail-label">Methods</span>${item.detail.m}</p>` : ''}
+              ${item.detail.s ? `<p><span class="detail-label">Key Scholars</span>${item.detail.s}</p>` : ''}
+              ${item.detail.d ? `<p><span class="detail-label">Frontier Topics</span>${item.detail.d}</p>` : ''}
+            </div>` : '';
+          return `
+          <div class="sub-item-wrap">
+            <div class="sub-item">
+              <div class="sub-dot" style="background:${b.color}"></div>
+              <div class="sub-text">${item.text}${badges}${toggle}</div>
+            </div>
+            ${detailBlock}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+  branchesEl.appendChild(card);
+});
+
+// Auto-expand new cards and first card
+document.querySelectorAll('.branch-card.new-card').forEach(c => c.classList.add('expanded'));
+document.querySelectorAll('.branch-card')[0]?.classList.add('expanded');
+document.querySelectorAll('.branch-card')[1]?.classList.add('expanded');
+
+// Render team
+const teamGrid = document.getElementById('teamGrid');
+team.forEach(t => {
+  const newBadge = t.isNew ? '<span class="new-tag" style="margin-left:0;display:block;margin-top:4px">NEW</span>' : '';
+  const card = document.createElement('div');
+  card.className = 'team-card';
+  card.innerHTML = `
+    <div class="team-avatar" style="background:${t.bg};border:2px solid ${t.border}">${t.emoji}</div>
+    <div class="team-name">${t.name}</div>
+    <div class="team-role">${t.role}${newBadge}</div>
+    <div class="team-focus">${t.focus}</div>
+  `;
+  teamGrid.appendChild(card);
+});
+
+// Toggle all details inside a branch card
+function toggleAllDetails(btn) {
+  const card = btn.closest('.branch-card');
+  card.classList.add('expanded');
+  const wraps = card.querySelectorAll('.sub-item-wrap');
+  const detailWraps = Array.from(wraps).filter(w => w.querySelector('.sub-detail'));
+  if (detailWraps.length === 0) return;
+  const anyClosed = detailWraps.some(w => !w.classList.contains('detail-open'));
+  detailWraps.forEach(w => {
+    const toggle = w.querySelector('.detail-toggle');
+    if (anyClosed) {
+      w.classList.add('detail-open');
+      if (toggle) toggle.textContent = 'Hide ▲';
+    } else {
+      w.classList.remove('detail-open');
+      if (toggle) toggle.textContent = 'Details ▼';
+    }
+  });
+}
+
+// Filtering
+function filterAll(btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.branch-card').forEach(c => c.style.display = '');
+}
+function filterTag(btn, tag) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.branch-card').forEach(c => {
+    if (tag === 'new') {
+      c.style.display = c.dataset.isNew === 'true' ||
+        c.querySelector('.src-badge.src-new') ? '' : 'none';
+    } else {
+      const tags = c.dataset.tags.split(',');
+      c.style.display = tags.includes(tag) ? '' : 'none';
+    }
+  });
+}
+</script>
+</body>
+</html>
